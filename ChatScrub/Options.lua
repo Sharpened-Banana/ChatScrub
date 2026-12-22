@@ -195,10 +195,16 @@ local function createMain()
             L["Change the time with /scrub repeats <minutes>."]))
     ns.Widgets.spamBox, ns.Widgets.repeatBox = spamBox, repeatBox
 
+    local levelOneBox = checkbox(panel, L["Hide level 1 characters"], repeatBox,
+        function() return s().hideLevelOne end, function(v) s().hideLevelOne = v end,
+        simpleTooltip(L["Hide level 1 characters"],
+            L["Hides messages from characters whose level is 1. The level is read from the client's player info for the sender's GUID; a sender whose level cannot be read is shown unchanged."]))
+    ns.Widgets.levelOneBox = levelOneBox
+
     local keywords = listBox(panel,
         L["Keywords, one per line (not case-sensitive; matches anywhere in the line; * is a wildcard):"],
         420, 170, joined(function() return ns.GetDB().keywords end), ns.SetKeywords)
-    keywords:SetPoint("TOPLEFT", repeatBox, "BOTTOMLEFT", 0, -14)
+    keywords:SetPoint("TOPLEFT", levelOneBox, "BOTTOMLEFT", 0, -14)
 
     statsText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     statsText:SetPoint("TOPLEFT", keywords, "BOTTOMLEFT", 0, -10)

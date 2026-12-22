@@ -5,7 +5,7 @@ A World of Warcraft addon that hides public chat lines that match your keywords 
 - **Filters:** channels (Trade, General, LFG, Services…), say, yell, whispers, emotes.
 - **Never filters:** your own messages, friends, guildmates, players you allow, or guild/party/raid/instance chat.
 - **Clients:** Retail 12.1.x and the 1.60 "_forever_" client, from one `.toc`.
-- **Catches:** your keywords (with `*` wildcards or `~` Lua patterns), eight built-in spam rules you can switch one by one (guild recruitment is off by default), look-alike spellings (g0ld, c4rry, g o l d, b.o.o.s.t), German/French/Spanish spam, repeated lines, and blocked players.
+- **Catches:** your keywords (with `*` wildcards or `~` Lua patterns), eight built-in spam rules you can switch one by one (guild recruitment is off by default), look-alike spellings (g0ld, c4rry, g o l d, b.o.o.s.t), German/French/Spanish spam, repeated lines, blocked players, and (on by default) messages from level 1 characters.
 - **Also:** watch words that highlight a line and play a sound, a searchable log window, import/export of your lists, a right-click "Block" on names in chat, optional raid-icon removal, hiding other players' loot, and hiding chat bubbles of hidden lines.
 - **Saved variables:** `ChatScrubDB` (lists, log, counts, switches) per account; `ChatScrubCharDB` per character, used when a character has its own switches.
 - **Language:** the options pages, windows and menu are in English, German, French and Spanish. Slash command replies are English only.
@@ -48,6 +48,7 @@ ln -s "$HOME/Local Documents/AI-Projects/ChatScrub/ChatScrub" "/Applications/Wor
 **Rules and switches**
 - `/scrub rules` lists the built-in rules with their on/off state and hit counts; `/scrub rule <number or name> on|off`.
 - `/scrub spam on|off`, `/scrub on|off`, `/scrub repeats on|off|<minutes>` (default 5).
+- `/scrub lowlevel on|off` hides messages from level 1 characters (on by default). The level comes from `GetPlayerInfoByGUID` (patch 12.1.5+); a sender whose level is unknown, unreadable or secret is shown unchanged. Friends, guildmates, allowed players and allowed phrases still win.
 - `/scrub icons on|off` removes raid target icons from public lines. `/scrub loot on|off` hides other players' loot messages. `/scrub bubbles on|off` hides the say/yell bubble of a hidden line (open world only; the game blocks this in instances).
 - `/scrub char on|off` gives this character its own copy of the switches. Keywords and player lists stay shared.
 

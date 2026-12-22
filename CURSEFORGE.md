@@ -24,6 +24,7 @@ Nothing disappears for good. Every hidden line goes to a log you can search, so 
 - **Gold and boost spam** with built-in rules, including spam written as c4rry, g0ld, "g o l d" or b.o.o.s.t, and German, French and Spanish ads. Each rule can be switched off by itself.
 - **Your own keywords.** Plain words, `*` wildcards (`wts*carry`), or Lua patterns for advanced users. Try a keyword for 24 hours first: matches are logged but stay visible until you're sure.
 - **Repeated lines.** If someone posts the same thing again within 5 minutes, you see it once.
+- **Level 1 characters.** Their messages are hidden by default (advertising alts on Forever are usually level 1). If the client cannot tell the level of a sender, the line is shown. `/scrub lowlevel on|off` turns it off and on.
 - **Players you block.** Right-click a name in chat and choose Block. Players who keep tripping the spam rules are hidden until you log out.
 - **Guild recruitment ads**, if you want them gone (off by default).
 
@@ -57,6 +58,7 @@ Nothing disappears for good. Every hidden line goes to a log you can search, so 
 | `/scrub log` | Open the hidden-lines log |
 | `/scrub test <text>` | Check whether a line would be hidden |
 | `/scrub on` / `/scrub off` | Turn filtering on or off |
+| `/scrub lowlevel on\|off` | Hide (or show) messages from level 1 characters |
 
 ### Notes
 
