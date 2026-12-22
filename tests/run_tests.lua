@@ -507,5 +507,67 @@ printed = {}
 SlashCmdList.CHATSCRUB("")
 check("help lists the new commands", table.concat(printed, "|"):find("/scrub block", 1, true) ~= nil)
 
+---------------------------------------------------------------- Level 1 characters
+check("level 1 filter on by default", db.hideLevelOne == true and db.levelOneHidden == 0)
+
+local levelByGuid = {
+    ["Player-one"] = 1,
+    ["Player-five"] = 5,
+    ["Player-friend"] = 1,
+    ["Player-secret-one"] = 1,
+}
+GetPlayerInfoByGUID = function(guid)
+    local level = levelByGuid[guid]
+    if not level then return nil end
+    return "Warrior", "WARRIOR", "Human", "Human", 2, "Someone", "", level
+end
+local levelHiddenBefore, levelBlockedBefore, levelLogBefore = db.levelOneHidden, db.blocked, #db.log
+check("level 1 sender hidden",
+    fire("CHAT_MSG_CHANNEL", "anyone for deadmines tonight", "Alt-Realm", 900, "Player-one", "Trade") == true)
+check("level 1 hit counted and logged",
+    db.levelOneHidden == levelHiddenBefore + 1 and db.blocked == levelBlockedBefore + 1
+    and #db.log == math.min(levelLogBefore + 1, db.logSize)
+    and db.log[#db.log].why == "level 1 character", db.log[#db.log] and db.log[#db.log].why)
+check("level 5 sender shown",
+    fire("CHAT_MSG_CHANNEL", "anyone for stockades tonight", "Five-Realm", 901, "Player-five", "Trade") == false)
+check("unknown level sender shown",
+    fire("CHAT_MSG_CHANNEL", "anyone for gnomeregan tonight", "Unknown-Realm", 902, "Player-unknown", "Trade") == false)
+check("level 1 friend still shown",
+    fire("CHAT_MSG_CHANNEL", "hello to my friends", "Pal-Realm", 903, "Player-friend", "Trade") == false)
+
+issecretvalue = function(value) return value == 1 end
+check("secret level is not hidden",
+    fire("CHAT_MSG_CHANNEL", "anyone for maraudon tonight", "Secret-Realm", 904, "Player-secret-one", "Trade") == false)
+issecretvalue = nil
+
+local levelLookup = GetPlayerInfoByGUID
+GetPlayerInfoByGUID = function() error("level lookup failed") end
+check("level lookup error leaves the line shown",
+    fire("CHAT_MSG_CHANNEL", "anyone for zul farrak tonight", "Err-Realm", 905, "Player-one", "Trade") == false)
+GetPlayerInfoByGUID = levelLookup
+
+SlashCmdList.CHATSCRUB("lowlevel off")
+check("/scrub lowlevel off turns the filter off", db.hideLevelOne == false
+    and fire("CHAT_MSG_CHANNEL", "anyone for uldaman tonight", "Alt-Realm", 906, "Player-one", "Trade") == false)
+SlashCmdList.CHATSCRUB("lowlevel on")
+check("/scrub lowlevel on turns it back on", db.hideLevelOne == true
+    and fire("CHAT_MSG_CHANNEL", "anyone for dire maul tonight", "Alt-Realm", 907, "Player-one", "Trade") == true)
+GetPlayerInfoByGUID = nil
+
+local levelOneBox = ns.Widgets.levelOneBox
+check("level 1 checkbox exists with a tooltip", levelOneBox ~= nil and levelOneBox.scripts.OnEnter ~= nil)
+if levelOneBox then
+    levelOneBox.scripts.OnEnter(levelOneBox)
+    check("level 1 tooltip explains unknown levels",
+        table.concat(tooltipLines, "|"):find("shown unchanged", 1, true) ~= nil)
+    levelOneBox.scripts.OnClick(levelOneBox)
+    check("level 1 checkbox switches the filter off", db.hideLevelOne == false)
+    SlashCmdList.CHATSCRUB("lowlevel on")
+    check("level 1 filter back on for the next test", db.hideLevelOne == true)
+end
+printed = {}
+SlashCmdList.CHATSCRUB("")
+check("help lists /scrub lowlevel", table.concat(printed, "|"):find("/scrub lowlevel", 1, true) ~= nil)
+
 print(("%d passed, %d failed"):format(passes, failures))
 os.exit(failures == 0 and 0 or 1)

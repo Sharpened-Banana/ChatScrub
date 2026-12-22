@@ -24,9 +24,12 @@ All of the ideas from the survey except the low-level whisper filter (see below)
 17. German, French and Spanish: interface text and spam patterns
 18. Raid icon removal and hiding other players' loot
 
+## Done after 1.3.0
+
+- **Level 1 characters.** Hide messages from level 1 characters (on by default). Patch 12.1.5 added `level` as the eighth return value of `GetPlayerInfoByGUID`; the chat event already carries the sender's GUID, so no `/who` or friends-list trick is needed. An unknown or secret level is shown unchanged. `/scrub lowlevel on|off`.
+
 ## Skipped
 
-13. **Low-level whisper filter.** Addons can't read a whisperer's level. `/who` lookups need a key press since patch 8.2.5, and the remaining trick (briefly adding each whisperer as a friend, as BadBoy_Levels does) changes your friends list. Not worth that.
 18 (part). **Addon chatter.** Too vague to filter safely: other addons' messages arrive mostly in party/raid chat, which ChatScrub never touches.
 
 ## Still unverified in game
@@ -35,6 +38,7 @@ All of the ideas from the survey except the low-level whisper filter (see below)
 - The right-click menu on the 1.60 client (it needs the newer Menu API; without it only the slash commands work).
 - Hiding chat bubbles, and loot hiding on the 1.60 client (whether loot lines name the looter there).
 - The German, French and Spanish text needs a check by native speakers.
+- Hiding level 1 characters on a live 12.1.5+ / Forever client (the level return value is documented; the filter is covered only by the mock tests so far).
 
 ## Not worth it
 

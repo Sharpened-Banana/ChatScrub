@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Level 1 characters.** Messages from level 1 characters are hidden by default (advertising alts on Forever are usually level 1). Since patch 12.1.5, `GetPlayerInfoByGUID` returns the level as its eighth value, so no `/who` lookup is needed. A sender whose level is unknown or secret is shown unchanged. `/scrub lowlevel on|off` or the new checkbox on the main options page turns it off and on; hits are logged as "level 1 character".
+
 ## 1.3.2 (2026-10-30)
 
 - No changes in the game. First release built and uploaded automatically.

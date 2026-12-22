@@ -15,6 +15,7 @@ local DEFAULTS = {
     blocked = 0,
     repeatsHidden = 0,
     playerHidden = 0,
+    levelOneHidden = 0,
     minimap = {},
 }
 
@@ -22,6 +23,7 @@ local DEFAULTS = {
 local SETTINGS = {
     enabled = true,
     spamRules = true,
+    hideLevelOne = true,
     rules = {},          -- [rule id] = true/false, overrides the rule's default
     repeats = true,
     repeatMinutes = 5,
@@ -170,6 +172,29 @@ local function watchMark(msg)
     return "|cffffd100[" .. word .. "]|r " .. msg
 end
 
+-- Advertising alts on Forever are usually level 1. Since patch 12.1.5,
+-- GetPlayerInfoByGUID returns the level as its eighth value; without a
+-- readable, non-secret level the line must stay visible.
+local function isLevelOne(guid)
+    if type(guid) ~= "string" or guid == "" or type(GetPlayerInfoByGUID) ~= "function" then
+        return false
+    end
+    local ok, level = pcall(function()
+        local _, _, _, _, _, _, _, value = GetPlayerInfoByGUID(guid)
+        return value
+    end)
+    if not ok or type(level) ~= "number" then
+        return false
+    end
+    if issecretvalue and issecretvalue(level) then
+        return false
+    end
+    if level ~= level then
+        return false
+    end
+    return level == 1
+end
+
 -- Decides one line. Returns hide, and a replacement message when the shown
 -- line was changed (watch marker, raid icons removed).
 local function decide(event, msg, author, channelName, guid)
@@ -189,6 +214,12 @@ local function decide(event, msg, author, channelName, guid)
     end
 
     if not allowed then
+        if s.hideLevelOne and isLevelOne(guid) then
+            db.blocked = db.blocked + 1
+            db.levelOneHidden = db.levelOneHidden + 1
+            addToLog(event, author, channelName, msg, ns.L["level 1 character"])
+            return true
+        end
         local where = event == "CHAT_MSG_CHANNEL" and channelName or event
         -- Checked before the rules so a spam line reposted every minute is
         -- logged once, not every time.
@@ -510,6 +541,7 @@ local HELP = {
     "Rules and switches:",
     "/scrub rules - list the built-in rules; /scrub rule <number or name> on|off",
     "/scrub spam on|off, /scrub on|off, /scrub repeats on|off|<minutes>",
+    "/scrub lowlevel on|off - hide messages from level 1 characters",
     "/scrub icons on|off - remove raid icons; /scrub loot on|off - hide others' loot; /scrub bubbles on|off",
     "/scrub char on|off - give this character its own switches",
     "Other:",
@@ -649,6 +681,7 @@ commands.test = function(rest)
     say(reason and ("would hide it (" .. reason .. ")") or "would show it.")
 end
 commands.spam = function(rest) toggle("spamRules", rest, "spam rules") end
+commands.lowlevel = function(rest) toggle("hideLevelOne", rest, "level 1 character filter") end
 commands.repeats = function(rest)
     local n = tonumber(rest)
     if not n then
